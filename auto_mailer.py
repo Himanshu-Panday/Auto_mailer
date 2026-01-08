@@ -1,30 +1,51 @@
 import smtplib
 from email.message import EmailMessage
+import os
 
 # ================= CONFIG =================
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 
-SENDER_EMAIL = "email@gmail.com" #put your email address
-APP_PASSWORD = "App Password" #generate your app password and then put it here
+SENDER_EMAIL = "pshimanshu595@gmail.com" #put your email here
+APP_PASSWORD = "PASSWORD" #put your app password here
 
-SUBJECT = "Application for Python developer"
+SUBJECT = "Job Application – Resume Attached"
 BODY = """
 Hello,
 
-I'm applying to your organization
+Please find my resume attached for your review.
+
+Thank you for your time and consideration.
 
 Regards,
 Himanshu Panday
 """
+
+ATTACHMENT_PATH = "Resume.pdf"
 # ==========================================
 
 def send_email(receiver_email):
     msg = EmailMessage()
-    msg["From"] = 'Himanshu Panday' #Put your name here
+    msg["From"] = 'Himanshu Panday'
     msg["To"] = receiver_email
     msg["Subject"] = SUBJECT
     msg.set_content(BODY)
+
+    # Attach PDF
+    if os.path.exists(ATTACHMENT_PATH):
+        with open(ATTACHMENT_PATH, "rb") as f:
+            file_data = f.read()
+            file_name = os.path.basename(ATTACHMENT_PATH)
+
+        msg.add_attachment(
+            file_data,
+            maintype="application",
+            subtype="pdf",
+            filename=file_name
+        )
+    else:
+        print("❌ resume.pdf not found")
+        return
 
     try:
         with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
